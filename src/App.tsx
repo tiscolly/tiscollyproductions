@@ -139,6 +139,19 @@ function CustomCursor() {
 
 const PROJECTS = [
   {
+    id: 17,
+    title: "Come stai - Eduardo De Felice",
+    description: "Set against the nostalgic backdrop of the early 2000s, the music video for 'Come stai' guides the track through an intimate visual journey woven from evocative places, subtle gestures, and period details. Rather than revealing everything at once, the narrative unfolds piece by piece, inviting the viewer to gradually uncover the unspoken story and emotional bond between its protagonists.",
+    image: "https://i.ytimg.com/vi/L9pCMJG8LCg/maxresdefault.jpg",
+    premiere: "25 NOVEMBER 2026",
+    director: "OLLY",
+    music: "TISCOLLYPRODUCTIONS\nSTRINGE",
+    genre: "NARRATIVE AND VIDEOCLIP",
+    actors: [],
+    category: "FILM",
+    videoUrl: "https://www.youtube.com/watch?v=L9pCMJG8LCg"
+  },
+  {
     id: 16,
     title: "Vocali (Visuals) - Walo",
     description: "An intimate and unfiltered visual exploration of desire, vulnerability, and modern relationships. Translated from the raw honesty of late-night voice notes, the visualizer captures the visceral nuances of human connection and attraction, wrapping Walo's explicit storytelling in hypnotic, atmospheric imagery.",
@@ -1735,7 +1748,7 @@ function HeroSection({ isInitialLoading, scrollToSection }: { isInitialLoading: 
           {/* Mobile Background Image Fallback */}
           <div 
             className="absolute inset-0 md:hidden bg-cover bg-center opacity-30"
-            style={{ backgroundImage: 'url(https://i.postimg.cc/k5z1HtF7/WALO-28.jpg)' }}
+            style={{ backgroundImage: 'url(https://i.ytimg.com/vi/L9pCMJG8LCg/maxresdefault.jpg)' }}
           />
           
           <div className="absolute inset-0 bg-dark/40" />
