@@ -1,39 +1,381 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://tiscollyproductions.it/</loc>
-    <lastmod>2026-03-19</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/" />
   </url>
   <url>
     <loc>https://tiscollyproductions.it/portfolio</loc>
-    <lastmod>2026-03-19</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/come-stai-eduardo-de-felice</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/come-stai-eduardo-de-felice" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/come-stai-eduardo-de-felice" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/come-stai-eduardo-de-felice" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/come-stai-eduardo-de-felice</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/come-stai-eduardo-de-felice" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/come-stai-eduardo-de-felice" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/come-stai-eduardo-de-felice" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/vocali-visuals-walo</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/vocali-visuals-walo" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/vocali-visuals-walo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/vocali-visuals-walo" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/vocali-visuals-walo</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/vocali-visuals-walo" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/vocali-visuals-walo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/vocali-visuals-walo" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/lacrimosa-unplugged-edition-walo</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/lacrimosa-unplugged-edition-walo" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/lacrimosa-unplugged-edition-walo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/lacrimosa-unplugged-edition-walo" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/lacrimosa-unplugged-edition-walo</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/lacrimosa-unplugged-edition-walo" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/lacrimosa-unplugged-edition-walo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/lacrimosa-unplugged-edition-walo" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/lacrimosa-walo</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/lacrimosa-walo" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/lacrimosa-walo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/lacrimosa-walo" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/lacrimosa-walo</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/lacrimosa-walo" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/lacrimosa-walo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/lacrimosa-walo" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/leuphorie-dune-rose</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/leuphorie-dune-rose" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/leuphorie-dune-rose" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/leuphorie-dune-rose" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/leuphorie-dune-rose</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/leuphorie-dune-rose" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/leuphorie-dune-rose" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/leuphorie-dune-rose" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/il-piu-silenzioso-spec-ad-folletto</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/il-piu-silenzioso-spec-ad-folletto" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/il-piu-silenzioso-spec-ad-folletto" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/il-piu-silenzioso-spec-ad-folletto" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/il-piu-silenzioso-spec-ad-folletto</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/il-piu-silenzioso-spec-ad-folletto" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/il-piu-silenzioso-spec-ad-folletto" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/il-piu-silenzioso-spec-ad-folletto" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/debonart-grand-hotel-telese</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/debonart-grand-hotel-telese" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/debonart-grand-hotel-telese" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/debonart-grand-hotel-telese" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/debonart-grand-hotel-telese</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/debonart-grand-hotel-telese" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/debonart-grand-hotel-telese" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/debonart-grand-hotel-telese" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/ss-25-alessandro-enriquez</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/ss-25-alessandro-enriquez" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/ss-25-alessandro-enriquez" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/ss-25-alessandro-enriquez" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/ss-25-alessandro-enriquez</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/ss-25-alessandro-enriquez" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/ss-25-alessandro-enriquez" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/ss-25-alessandro-enriquez" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/the-clock</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/the-clock" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/the-clock" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/the-clock" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/the-clock</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/the-clock" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/the-clock" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/the-clock" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/quattro-inverni-ariete-fan-videoclip</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/quattro-inverni-ariete-fan-videoclip" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/quattro-inverni-ariete-fan-videoclip" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/quattro-inverni-ariete-fan-videoclip" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/quattro-inverni-ariete-fan-videoclip</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/quattro-inverni-ariete-fan-videoclip" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/quattro-inverni-ariete-fan-videoclip" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/quattro-inverni-ariete-fan-videoclip" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/fuil-the-artisan</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/fuil-the-artisan" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/fuil-the-artisan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/fuil-the-artisan" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/fuil-the-artisan</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/fuil-the-artisan" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/fuil-the-artisan" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/fuil-the-artisan" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/il-trionfo-non-ha-sensi</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/il-trionfo-non-ha-sensi" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/il-trionfo-non-ha-sensi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/il-trionfo-non-ha-sensi" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/il-trionfo-non-ha-sensi</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/il-trionfo-non-ha-sensi" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/il-trionfo-non-ha-sensi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/il-trionfo-non-ha-sensi" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/fan-tutti-pazzi-per-cinema-e-serie</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/fan-tutti-pazzi-per-cinema-e-serie" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/fan-tutti-pazzi-per-cinema-e-serie" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/fan-tutti-pazzi-per-cinema-e-serie" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/fan-tutti-pazzi-per-cinema-e-serie</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/fan-tutti-pazzi-per-cinema-e-serie" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/fan-tutti-pazzi-per-cinema-e-serie" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/fan-tutti-pazzi-per-cinema-e-serie" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/futuroroma-blue-jeans</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/futuroroma-blue-jeans" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/futuroroma-blue-jeans" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/futuroroma-blue-jeans" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/futuroroma-blue-jeans</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/futuroroma-blue-jeans" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/futuroroma-blue-jeans" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/futuroroma-blue-jeans" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/portfolio/wake-up-now</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/wake-up-now" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/wake-up-now" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/wake-up-now" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/portfolio/wake-up-now</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/portfolio/wake-up-now" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/portfolio/wake-up-now" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/portfolio/wake-up-now" />
   </url>
   <url>
     <loc>https://tiscollyproductions.it/about</loc>
-    <lastmod>2026-03-19</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/about" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/about" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/about</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/about" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/about" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/about" />
   </url>
   <url>
     <loc>https://tiscollyproductions.it/contact</loc>
-    <lastmod>2026-03-19</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/contact" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/contact" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/contact</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/contact" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/contact" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/contact" />
   </url>
   <url>
     <loc>https://tiscollyproductions.it/cookies</loc>
-    <lastmod>2026-03-19</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/cookies" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/cookies" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/cookies</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/cookies" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/cookies" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/cookies" />
   </url>
   <url>
     <loc>https://tiscollyproductions.it/terms</loc>
-    <lastmod>2026-03-19</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/terms" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/terms" />
+  </url>
+  <url>
+    <loc>https://tiscollyproductions.it/it/terms</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tiscollyproductions.it/terms" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://tiscollyproductions.it/it/terms" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tiscollyproductions.it/terms" />
   </url>
 </urlset>

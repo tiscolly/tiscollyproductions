@@ -14,16 +14,9 @@
   body {
     @apply bg-dark text-white antialiased font-sans;
   }
-  .custom-cursor-active * {
-    cursor: none !important;
-  }
-  @media (pointer: coarse) {
-    .custom-cursor-active * {
-      cursor: auto !important;
-    }
-    .custom-cursor-el {
-      display: none !important;
-    }
+  :focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
   }
 }
 

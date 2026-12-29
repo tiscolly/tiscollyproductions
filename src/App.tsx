@@ -4,13 +4,25 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpring, useMotionValue } from 'motion/react';
 import { Play, ArrowRight, Menu, X, Instagram, Youtube, Music2, Twitter, Facebook, ChevronLeft, ChevronRight, MapPin, Phone, Mail, Linkedin } from 'lucide-react';
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom';
 
-import { HelmetProvider, Helmet } from 'react-helmet-async';
+import { HelmetProvider } from 'react-helmet-async';
 import TransferPage from './pages/TransferPage';
 import DownloadPage from './pages/DownloadPage';
+import PortfolioPage from './pages/PortfolioPage';
+import ProjectDetailPage from './pages/ProjectDetailPage';
+import SeoHead from './components/SeoHead';
+import LanguageSwitcher from './components/LanguageSwitcher';
+import { SOCIAL_LINKS, CONTACT_LINKS } from './constants/links';
+import { PROJECTS } from './data/projects';
+import {
+  getLanguageFromPathname,
+  getLocalizedPath,
+  getTranslations,
+  stripLanguagePrefix,
+} from './i18n/utils';
 
 function Behance({ size = 20, className = "" }: { size?: number; className?: string }) {
   return (
@@ -44,303 +56,14 @@ function useIsMobile() {
   return isMobile;
 }
 
-function CustomCursor() {
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const targetRef = useRef({ x: -100, y: -100 });
-  const posRef = useRef({ x: -100, y: -100 });
-  const scaleRef = useRef(1);
-  const isHoveringRef = useRef(false);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    // Check if device is touch / coarse pointer
-    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
-    if (isTouchDevice) {
-      return;
-    }
-
-    setIsVisible(true);
-    document.body.classList.add('custom-cursor-active');
-
-    let hasMoved = false;
-    let rafId: number;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      targetRef.current.x = e.clientX;
-      targetRef.current.y = e.clientY;
-
-      if (!hasMoved) {
-        hasMoved = true;
-        posRef.current.x = e.clientX;
-        posRef.current.y = e.clientY;
-        if (cursorRef.current) {
-          cursorRef.current.style.opacity = '1';
-        }
-      }
-
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const isInteractive = Boolean(
-          target.tagName === 'BUTTON' ||
-          target.tagName === 'A' ||
-          target.closest?.('button') ||
-          target.closest?.('a') ||
-          target.classList?.contains('cursor-pointer') ||
-          (window.getComputedStyle(target).cursor === 'pointer')
-        );
-        isHoveringRef.current = isInteractive;
-      }
-    };
-
-    const updateLoop = () => {
-      posRef.current.x += (targetRef.current.x - posRef.current.x) * 0.2;
-      posRef.current.y += (targetRef.current.y - posRef.current.y) * 0.2;
-
-      const targetScale = isHoveringRef.current ? 2.5 : 1;
-      scaleRef.current += (targetScale - scaleRef.current) * 0.2;
-
-      if (cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${posRef.current.x}px, ${posRef.current.y}px, 0) translate(-50%, -50%) scale(${scaleRef.current.toFixed(4)})`;
-        cursorRef.current.style.backgroundColor = isHoveringRef.current
-          ? 'rgba(255, 255, 255, 0.2)'
-          : 'rgba(255, 255, 255, 0.05)';
-      }
-
-      rafId = requestAnimationFrame(updateLoop);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    rafId = requestAnimationFrame(updateLoop);
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(rafId);
-      document.body.classList.remove('custom-cursor-active');
-    };
-  }, []);
-
-  if (!isVisible) return null;
-
-  return (
-    <div
-      ref={cursorRef}
-      className="custom-cursor-el fixed top-0 left-0 w-8 h-8 rounded-full pointer-events-none z-[9999] glass flex items-center justify-center mix-blend-difference"
-      style={{
-        opacity: 0,
-        transform: 'translate3d(-100px, -100px, 0) translate(-50%, -50%)',
-        willChange: 'transform',
-        transition: 'background-color 0.2s ease, opacity 0.2s ease',
-      }}
-    >
-      <div className="w-1 h-1 bg-white rounded-full pointer-events-none" />
-    </div>
-  );
-}
-
-const PROJECTS = [
-  {
-    id: 17,
-    title: "Come stai - Eduardo De Felice",
-    description: "Set against the nostalgic backdrop of the early 2000s, the music video for 'Come stai' guides the track through an intimate visual journey woven from evocative places, subtle gestures, and period details. Rather than revealing everything at once, the narrative unfolds piece by piece, inviting the viewer to gradually uncover the unspoken story and emotional bond between its protagonists.",
-    image: "https://i.ytimg.com/vi/L9pCMJG8LCg/maxresdefault.jpg",
-    premiere: "25 NOVEMBER 2026",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS\nSTRINGE",
-    genre: "NARRATIVE AND VIDEOCLIP",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=L9pCMJG8LCg"
-  },
-  {
-    id: 16,
-    title: "Vocali (Visuals) - Walo",
-    description: "An intimate and unfiltered visual exploration of desire, vulnerability, and modern relationships. Translated from the raw honesty of late-night voice notes, the visualizer captures the visceral nuances of human connection and attraction, wrapping Walo's explicit storytelling in hypnotic, atmospheric imagery.",
-    image: "https://i.postimg.cc/kGJyjtrP/Timeline-2-01-03-19-08.jpg",
-    premiere: "26 JUNE 2026",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS\nSTRINGE",
-    genre: "VISUALS RAP",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=lMR1HhEvk8Y"
-  },
-  {
-    id: 15,
-    title: "Lacrimosa (Unplugged edition) - Walo",
-    description: "An intimate and raw studio performance of 'Lacrimosa', stripped down to its unplugged essence. Leonardo's emotional journey and spiritual rebirth are laid bare in this acoustic version, where the haunting melodies and powerful lyrics transform pain into pure, unfiltered art, capturing the soulful depth of his new identity as Walo.",
-    image: "https://i.postimg.cc/t4F31dkK/Screenshot-2026-06-20-alle-00-22-51.png",
-    premiere: "29 MAY 2026",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS\nSTRINGE",
-    genre: "VIDEOCLIP",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=13Sg724dwlY"
-  },
-  {
-    id: 1,
-    title: "Lacrimosa - Walo",
-    description: "Leonardo, shattered by a violent family reality and his own inner emptiness, hits rock bottom during a night of excess and delusions in Rome. Through a painful confrontation with himself and the power of music, he manages to fight back, driving out his mother's aggressor and transforming his pain into art. The conflict resolves in a liberating embrace, marking his spiritual rebirth and the birth of his new identity as Walo.",
-    image: "https://i.postimg.cc/k5z1HtF7/WALO-28.jpg",
-    premiere: "16 MARCH 2026",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS\nSTRINGE\nARDENTEMENTE (PHOTOS)",
-    genre: "VIDEOCLIP AND EMOTIONAL",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/embed/AT_6074UM3Y?si=gC2g9uUN0x3WZy5q"
-  },
-  {
-    id: 2,
-    title: "L'euphorie d'une rose",
-    description: "A creative collaboration exploring the delicate essence of beauty and emotion through visual storytelling.",
-    image: "https://i.postimg.cc/CMN5HC4M/Screenshot-2026-03-09-alle-18-37-45.png",
-    premiere: "20 DECEMBER 2025",
-    director: "OLLY",
-    music: "IED\nBALLOON MUSEUM\nTISCOLLYPRODUCTIONS\nSTRINGE",
-    genre: "ADS AND EMOTIONAL",
-    actors: ["IED STUDENTS"],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=0zO5BSrg864"
-  },
-  {
-    id: 4,
-    title: "Il più silenzioso - Spec Ad Folletto",
-    description: "When the unexpected strikes, Folletto solves. Silent, precise, invisible.\nA silent gesture, almost invisible.\nA moment of chaos, resolved with elegance.\nThe power of Folletto technology, which transforms an unexpected event into an impeccable solution.\nDiscretion, efficiency, simplicity.",
-    image: "https://i.postimg.cc/gjmtdFvX/Timeline-2-01-01-24-21.jpg",
-    premiere: "MAY 5, 2025",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS\nSTRINGE\nIED",
-    genre: "ADS E COMICS",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=0QFIwoPNTJ0"
-  },
-  {
-    id: 5,
-    title: "DEBONART & GRAND HOTEL TELESE",
-    description: "From the vibrant, disruptive energy of Debonadart to the storied, sophisticated elegance of Grand Hotel Telese. Two iconic brands, two completely different souls, both brought to life through tailor-made design and a passion for storytelling.",
-    image: "https://i.postimg.cc/CKdW6q0L/Screenshot-2026-03-11-alle-18-49-13.png",
-    premiere: "15 JULY 2023",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS",
-    genre: "HOTELS SOCIAL POSTS",
-    actors: [],
-    category: "GRAPHICS",
-    videoUrl: "https://www.behance.net/gallery/227109919/Debonart-Grand-Hotel-Telese-Graphic-Design-SMM"
-  },
-  {
-    id: 6,
-    title: "SS 25 Alessandro Enriquez",
-    description: "A feast for the eyes. 🍋✨ We’ve captured the soul of Alessandro Enriquez’s Summer 2025 collection—a vibrant celebration of love, colors, and Mediterranean sun. From bold graphic prints to that signature pop elegance, this shooting is a visual love letter to the Italian summer. Get ready to wear the joy.",
-    image: "https://i.postimg.cc/fW00Q2Cf/P1200737.jpg",
-    premiere: "28 OCTOBER 2025",
-    director: "OLLY",
-    music: "GRAVINA IN DANZA\nALESSANDRO ENRIQUEZ",
-    genre: "FASHION SHOOTING",
-    actors: [],
-    category: "PHOTO",
-    videoUrl: "https://www.behance.net/gallery/237539953/SS25-Alessandro-Enriquez-x-Gravina-in-Danza"
-  },
-  {
-    id: 14,
-    title: "THE CLOCK",
-    description: "In a city that never stops, one lonely doorman sees what everyone else misses. Agatha, Teodoro, and Antonio aren't just residents—they are living heartbeats. Through their unique watches that pulse with emotion and personality, our silent observer discovers that time isn't just measured in minutes, but in feelings. A story about the invisible gears that connect us all.",
-    image: "https://i.postimg.cc/25FBMV7t/Screenshot-2026-03-11-alle-18-54-13.png",
-    premiere: "28 FEBRUARY 2024",
-    director: "OLLY",
-    music: "IED\nTISCOLLYPRODUCTIONS",
-    genre: "MOTION AND PSYCHOLOGICAL",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=o2TfunLwsxE"
-  },
-  {
-    id: 7,
-    title: "QUATTRO INVERNI - ARIETE\nFAN VIDEOCLIP",
-    description: "\"Quattro Inverni\" by Ariete is about a broken relationship and struggle to communicate. Winter is used as a metaphor for loneliness and emotional pain. Ariete expresses waiting, feeling misunderstood, and emotional distance, all wrapped in a melancholic sound.",
-    image: "https://i.postimg.cc/T117hjHH/Screenshot-2026-03-11-alle-16-47-37.png",
-    premiere: "MAY 13, 2024",
-    director: "OLLY",
-    music: "IED\nTISCOLLYPRODUCTIONS",
-    genre: "VIDEOCLIP, EMOTIONAL",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=cQkpyEyWFn4"
-  },
-  {
-    id: 8,
-    title: "FUIL : THE ARTISAN",
-    description: "From the historic alleys of Naples’ Borgo Orefici to the global stage. Follow a master craftsman as he defies the era of mass production, blending centuries-old traditions with cutting-edge design. By mastering the art of TikTok, he’s not just making jewelry—he’s sparking a global revolution, one viral masterpiece at a time.",
-    image: "https://i.postimg.cc/LsMmfhSQ/Screenshot-2026-03-11-alle-16-55-06.png",
-    premiere: "15 JULY 2023",
-    director: "OLLY",
-    music: "IED\nTISCOLLYPRODUCTIONS",
-    genre: "DOCUMENTARY AND NEAPOLITAN LIFE",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=8x6y4tBF2Vo"
-  },
-  {
-    id: 9,
-    title: "IL TRIONFO NON HA SENSI",
-    description: "Alessandro Coppola is a model on a mission. Born deaf and diagnosed at 16 with Usher Syndrome—a rare condition leading to blindness—Alessandro is in a race against time. But instead of slowing down, he’s stepping into the spotlight. From high-fashion shoots to inspiring the next generation in schools, this is the story of a dream that refuses to fade into the dark.",
-    image: "https://i.postimg.cc/BZ8Zdrmc/Screenshot-2026-03-11-alle-17-00-43.png",
-    premiere: "15 APRIL 2023",
-    director: "OLLY",
-    music: "IED\nTISCOLLYPRODUCTIONS\nSTRINGE",
-    genre: "MOCKUMENTARY AND EMOTIONAL",
-    actors: [],
-    category: "FILM",
-    videoUrl: "https://www.youtube.com/watch?v=jf5v1t1B3U0"
-  },
-  {
-    id: 11,
-    title: "FAN - TUTTI PAZZI PER CINEMA E SERIE",
-    description: "What does it really mean to be a fan? \"FAN. Tutti pazzi per cinema e serie\" dives deep into the heart of movie and TV show obsessions. A docu-series that goes beyond the screen to capture the passion, the community, and the stories of those who live for their favorite characters. Produced in collaboration with IED Roma and Ottoemezzo Movie Factory.",
-    image: "https://i.postimg.cc/s29KfHKP/Screenshot-2026-03-11-alle-17-18-42.png",
-    premiere: "29 SEPTEMBER 2025",
-    director: "CLAUDIO PORTUESI",
-    music: "IED\nOTTOEMEZZO MOVIE FACTORY",
-    genre: "DOCUMENTARY AND COMICS",
-    actors: [],
-    category: "EDITING AND MOTION",
-    videoUrl: "https://www.behance.net/gallery/236126557/FAN-TUTTI-PAZZI-PER-CINEMA-E-SERIE"
-  },
-  {
-    id: 12,
-    title: "FUTUROROMA - BLUE JEANS",
-    description: "More than just a garment, a symbol of identity. \"Blue Jeans\" explores the evolution of denim—from workwear to a metaphor for freedom and resistance. Watch as dancers deconstruct tradition in an immersive space where every move generates live visuals and sound. A multisensory journey into the heart of social transformation.",
-    image: "https://i.postimg.cc/bdc2tpwg/futuro-roma-festival-danza-cultura-arte-contemporanea-matrice-n-programmma-wom-international-dance-t.jpg",
-    premiere: "8 MAY 2025",
-    director: "ALESSIA GATTA",
-    music: "IED\nFUTUROROMA",
-    genre: "EVENT AND DANCE",
-    actors: [],
-    category: "EDITING AND MOTION",
-    videoUrl: "https://www.behance.net/gallery/227168497/GraphicsMotionVj-set-Blue-jeans-(Futuroroma)"
-  },
-  {
-    id: 13,
-    title: "WAKE UP NOW",
-    description: "Wake Up Now isn't just a name—it's a call to action. An invitation to wake up, connect, and transform your life. It's a space where people find inspiration, support, and fresh perspectives through motivational events and moments of personal growth.",
-    image: "https://i.postimg.cc/85GpMcRL/fdbc11226932243-683706815381b.webp",
-    premiere: "15 APRIL 2025",
-    director: "OLLY",
-    music: "TISCOLLYPRODUCTIONS",
-    genre: "MOTIVATIONAL EVENTS",
-    actors: [],
-    category: "GRAPHICS",
-    videoUrl: "https://www.behance.net/gallery/226932243/Rebrand-Guide-Wakeupnow"
-  }
-];
-
 export default function App() {
   return (
     <HelmetProvider>
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </MotionConfig>
     </HelmetProvider>
   );
 }
@@ -358,18 +81,21 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
-function CookieConsent({ isInitialLoading }: { isInitialLoading: boolean }) {
+function CookieConsent() {
   const [isVisible, setIsVisible] = useState(false);
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
 
   useEffect(() => {
     const consent = localStorage.getItem('cookie-consent-v2');
-    if (!consent && !isInitialLoading) {
+    if (!consent) {
       const timer = setTimeout(() => {
         setIsVisible(true);
       }, 1000);
       return () => clearTimeout(timer);
     }
-  }, [isInitialLoading]);
+  }, []);
 
   const handleAccept = () => {
     localStorage.setItem('cookie-consent-v2', 'true');
@@ -397,35 +123,35 @@ function CookieConsent({ isInitialLoading }: { isInitialLoading: boolean }) {
             <div className="relative z-10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-white/40">Privacy Preference</span>
+                <span className="text-xs font-bold uppercase tracking-[0.3em] text-white/65">{t.cookie.badge}</span>
               </div>
               
               <h4 className="text-xl font-display font-bold text-white uppercase tracking-tighter mb-4">
-                Cookies & <span className="italic font-light">Experience</span>
+                {t.cookie.titlePrefix} <span className="italic font-light">{t.cookie.titleHighlight}</span>
               </h4>
               
-              <p className="text-white/40 text-xs leading-relaxed mb-8">
-                We use cookies to enhance your cinematic journey. By clicking "Accept", you agree to our use of cookies for analytics and personalized content.
+              <p className="text-white/65 text-xs leading-relaxed mb-8">
+                {t.cookie.body}
               </p>
               
               <div className="flex gap-4">
                 <button
                   onClick={handleAccept}
-                  className="flex-1 px-6 py-3 bg-white text-dark rounded-full text-[10px] font-bold uppercase tracking-widest hover:bg-opacity-90 transition-all shadow-lg shadow-white/5"
+                  className="flex-1 px-6 py-3 bg-white text-dark rounded-full text-xs font-bold uppercase tracking-widest hover:bg-opacity-90 transition-all shadow-lg shadow-white/5"
                 >
-                  Accept
+                  {t.cookie.accept}
                 </button>
                 <button
                   onClick={handleDecline}
-                  className="px-6 py-3 border border-white/10 rounded-full text-[10px] font-bold uppercase tracking-widest text-white/40 hover:text-white hover:border-white/30 transition-all"
+                  className="px-6 py-3 border border-white/10 rounded-full text-xs font-bold uppercase tracking-widest text-white/65 hover:text-white hover:border-white/30 transition-all"
                 >
-                  Decline
+                  {t.cookie.decline}
                 </button>
               </div>
               
               <div className="mt-6 text-center">
-                <Link to="/cookies" className="text-[9px] uppercase tracking-widest text-white/20 hover:text-white/60 transition-colors">
-                  Read our full policy
+                <Link to={getLocalizedPath('/cookies', lang)} className="text-xs uppercase tracking-widest text-white/65 hover:text-white transition-colors">
+                  {t.cookie.policyLink}
                 </Link>
               </div>
             </div>
@@ -436,66 +162,30 @@ function CookieConsent({ isInitialLoading }: { isInitialLoading: boolean }) {
   );
 }
 
-function InitialLoader() {
-  const isMobile = useIsMobile();
-  
-  return (
-    <motion.div 
-      key="initial-loader"
-      initial={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: isMobile ? 0.5 : 1, ease: "easeInOut" }}
-      className="fixed inset-0 z-[200] bg-dark flex flex-col items-center justify-center"
-    >
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ 
-          duration: isMobile ? 1 : 1.5, 
-          ease: [0.22, 1, 0.36, 1],
-          repeat: isMobile ? 0 : Infinity,
-          repeatType: "reverse"
-        }}
-        className="relative"
-      >
-        <img 
-          src="https://i.postimg.cc/438q5pxc/logo-trasparent-white.png" 
-          alt="Tiscolly Productions" 
-          className="h-20 md:h-32 w-auto object-contain"
-          referrerPolicy="no-referrer"
-        />
-        {!isMobile && (
-          <motion.div 
-            className="absolute inset-0 bg-white/10 blur-2xl -z-10 rounded-full"
-            animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0.8, 0.5] }}
-            transition={{ duration: 2, repeat: Infinity }}
-          />
-        )}
-      </motion.div>
-      
-      <motion.div 
-        initial={{ width: 0 }}
-        animate={{ width: 200 }}
-        transition={{ duration: 1.5, ease: "easeInOut" }}
-        className="h-px bg-gradient-to-r from-transparent via-white to-transparent mt-12"
-      />
-    </motion.div>
-  );
-}
-
 function AppContent() {
   const isMobile = useIsMobile();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isTransferRoute = location.pathname.startsWith('/transfer') || location.pathname.startsWith('/t/');
-  const [isInitialLoading, setIsInitialLoading] = useState(() => !isTransferRoute);
+  const isTransferRoute =
+    location.pathname.startsWith('/transfer') || location.pathname.startsWith('/t/');
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
+  const basePath = stripLanguagePrefix(location.pathname);
+  const isPortfolioActive = basePath === '/portfolio' || basePath.startsWith('/portfolio/');
+
   const [activeSection, setActiveSection] = useState('home');
 
+  useEffect(() => {
+    if (!isTransferRoute) {
+      document.documentElement.lang = lang;
+    }
+  }, [lang, isTransferRoute]);
+
   const scrollToSection = (id: string) => {
-    if (location.pathname !== '/') {
-      navigate('/', { state: { scrollTo: id } });
+    if (basePath !== '/') {
+      navigate(getLocalizedPath('/', lang), { state: { scrollTo: id } });
       return;
     }
     const element = document.getElementById(id);
@@ -506,21 +196,9 @@ function AppContent() {
     }
   };
 
-  // Initial loading timer
-  useEffect(() => {
-    if (isTransferRoute) {
-      setIsInitialLoading(false);
-      return;
-    }
-    const timer = setTimeout(() => {
-      setIsInitialLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, [isTransferRoute]);
-
   // Update active section on scroll (only on home page)
   useEffect(() => {
-    if (location.pathname !== '/') {
+    if (basePath !== '/') {
       setActiveSection('');
       return;
     }
@@ -543,103 +221,112 @@ function AppContent() {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [location.pathname]);
+  }, [basePath]);
 
   return (
     <div className="relative min-h-screen bg-dark text-white selection:bg-white selection:text-dark">
-      <CustomCursor />
-      <CookieConsent isInitialLoading={isInitialLoading} />
-      
-      <AnimatePresence>
-        {isInitialLoading && <InitialLoader key="initial-loader" />}
-      </AnimatePresence>
+      <CookieConsent />
       
       {/* Navigation */}
-      <AnimatePresence>
-        {!isInitialLoading && (
-          <motion.nav 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-6 md:px-12 bg-dark/50 backdrop-blur-md"
+      <nav 
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-6 md:px-12 bg-dark/50 backdrop-blur-md"
+      >
+        <Link 
+          to={getLocalizedPath('/', lang)}
+          onClick={(e) => {
+            if (basePath === '/') {
+              e.preventDefault();
+              scrollToSection('home');
+            }
+            setIsMenuOpen(false);
+          }}
+          aria-label={t.nav.logoAria}
+          className="flex items-center gap-3"
+        >
+          <motion.img 
+            whileHover={isMobile ? {} : { scale: 1.1, rotate: [-1, 1, -1] }}
+            transition={{ duration: 0.3 }}
+            src="https://i.postimg.cc/438q5pxc/logo-trasparent-white.png" 
+            alt={t.meta.siteName} 
+            className="h-8 md:h-10 w-auto object-contain"
+            loading="lazy"
+            referrerPolicy="no-referrer"
+          />
+        </Link>
+
+        {/* Center Nav - Glass Pills */}
+        <div className="hidden lg:flex items-center gap-1 p-1 glass rounded-full relative">
+          <Link 
+            to={getLocalizedPath('/', lang)}
+            onClick={(e) => {
+              if (basePath === '/') {
+                e.preventDefault();
+                scrollToSection('home');
+              }
+            }}
+            className={`relative px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all z-10 ${basePath === '/' && activeSection === 'home' ? 'text-dark' : 'text-white/65 hover:text-white'}`}
           >
-            <motion.div 
-              className="flex items-center gap-3 cursor-pointer" 
-              onClick={() => scrollToSection('home')}
-              whileHover={isMobile ? {} : { scale: 1.1, rotate: [-1, 1, -1] }}
-              transition={{ duration: 0.3 }}
-            >
-              <img 
-                src="https://i.postimg.cc/438q5pxc/logo-trasparent-white.png" 
-                alt="Tiscolly Productions" 
-                className="h-8 md:h-10 w-auto object-contain"
-                loading="lazy"
-                referrerPolicy="no-referrer"
+            {basePath === '/' && activeSection === 'home' && (
+              <motion.div 
+                layoutId="navPill"
+                className="absolute inset-0 bg-white rounded-full -z-10"
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
               />
-            </motion.div>
+            )}
+            {t.nav.home}
+          </Link>
+          
+          <Link 
+            to={getLocalizedPath('/portfolio', lang)}
+            className={`relative px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all z-10 ${isPortfolioActive ? 'text-dark' : 'text-white/65 hover:text-white'}`}
+          >
+            {isPortfolioActive && (
+              <motion.div 
+                layoutId="navPill"
+                className="absolute inset-0 bg-white rounded-full -z-10"
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              />
+            )}
+            {t.nav.portfolio}
+          </Link>
 
-            {/* Center Nav - Glass Pills */}
-            <div className="hidden lg:flex items-center gap-1 p-1 glass rounded-full relative">
-              <button 
-                onClick={() => scrollToSection('home')}
-                className={`relative px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all z-10 ${activeSection === 'home' ? 'text-dark' : 'text-white/40 hover:text-white'}`}
-              >
-                {activeSection === 'home' && (
-                  <motion.div 
-                    layoutId="navPill"
-                    className="absolute inset-0 bg-white rounded-full -z-10"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                Home
-              </button>
-              
-              <Link 
-                to="/portfolio"
-                className={`relative px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all z-10 ${location.pathname === '/portfolio' ? 'text-dark' : 'text-white/40 hover:text-white'}`}
-              >
-                {location.pathname === '/portfolio' && (
-                  <motion.div 
-                    layoutId="navPill"
-                    className="absolute inset-0 bg-white rounded-full -z-10"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                Portfolio
-              </Link>
+          <Link 
+            to={getLocalizedPath('/about', lang)}
+            className={`relative px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all z-10 ${basePath === '/about' ? 'text-dark' : 'text-white/65 hover:text-white'}`}
+          >
+            {basePath === '/about' && (
+              <motion.div 
+                layoutId="navPill"
+                className="absolute inset-0 bg-white rounded-full -z-10"
+                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              />
+            )}
+            {t.nav.about}
+          </Link>
+        </div>
 
-              <Link 
-                to="/about"
-                className={`relative px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all z-10 ${location.pathname === '/about' ? 'text-dark' : 'text-white/40 hover:text-white'}`}
-              >
-                {location.pathname === '/about' && (
-                  <motion.div 
-                    layoutId="navPill"
-                    className="absolute inset-0 bg-white rounded-full -z-10"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-                About
-              </Link>
+        <div className="flex items-center gap-3">
+          {!isTransferRoute && (
+            <div className="hidden lg:flex items-center">
+              <LanguageSwitcher lang={lang} variant="desktop" />
             </div>
-
-            <div className="flex items-center gap-4">
-              <Link 
-                to="/contact"
-                className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${location.pathname === '/contact' ? 'bg-white text-dark' : 'bg-white text-dark hover:bg-opacity-90'}`}
-              >
-                Contacts
-              </Link>
-              <button 
-                className="lg:hidden p-2 glass rounded-full"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-              >
-                {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </button>
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+          )}
+          <Link 
+            to={getLocalizedPath('/contact', lang)}
+            className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${basePath === '/contact' ? 'bg-white text-dark' : 'bg-white text-dark hover:bg-opacity-90'}`}
+          >
+            {t.nav.contacts}
+          </Link>
+          <button 
+            className="lg:hidden p-2 glass rounded-full"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label={isMenuOpen ? t.nav.closeMenuAria : t.nav.openMenuAria}
+            aria-expanded={isMenuOpen}
+          >
+            {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </nav>
 
       {/* Mobile Menu */}
       <AnimatePresence>
@@ -653,16 +340,35 @@ function AppContent() {
             <div className="mb-8">
               <img 
                 src="https://i.postimg.cc/438q5pxc/logo-trasparent-white.png" 
-                alt="Tiscolly Productions" 
+                alt={t.meta.siteName} 
                 className="h-12 w-auto object-contain"
                 loading="lazy"
                 referrerPolicy="no-referrer"
               />
             </div>
-            <button onClick={() => scrollToSection('home')} className="text-4xl font-display font-bold uppercase tracking-tighter">Home</button>
-            <Link to="/portfolio" onClick={() => setIsMenuOpen(false)} className="text-4xl font-display font-bold uppercase tracking-tighter">Portfolio</Link>
-            <Link to="/about" onClick={() => setIsMenuOpen(false)} className="text-4xl font-display font-bold uppercase tracking-tighter">About</Link>
-            <Link to="/contact" onClick={() => setIsMenuOpen(false)} className="text-4xl font-display font-bold uppercase tracking-tighter">Contacts</Link>
+            <Link
+              to={getLocalizedPath('/', lang)}
+              onClick={(e) => {
+                if (basePath === '/') {
+                  e.preventDefault();
+                  scrollToSection('home');
+                }
+                setIsMenuOpen(false);
+              }}
+              className="text-4xl font-display font-bold uppercase tracking-tighter"
+            >
+              {t.nav.home}
+            </Link>
+            <Link to={getLocalizedPath('/portfolio', lang)} onClick={() => setIsMenuOpen(false)} className="text-4xl font-display font-bold uppercase tracking-tighter">{t.nav.portfolio}</Link>
+            <Link to={getLocalizedPath('/about', lang)} onClick={() => setIsMenuOpen(false)} className="text-4xl font-display font-bold uppercase tracking-tighter">{t.nav.about}</Link>
+            <Link to={getLocalizedPath('/contact', lang)} onClick={() => setIsMenuOpen(false)} className="text-4xl font-display font-bold uppercase tracking-tighter">{t.nav.contacts}</Link>
+            {!isTransferRoute && (
+              <LanguageSwitcher
+                lang={lang}
+                variant="mobile"
+                onSelect={() => setIsMenuOpen(false)}
+              />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
@@ -673,12 +379,17 @@ function AppContent() {
           <Routes location={location}>
             <Route path="/" element={
               <PageWrapper>
-                <Home isInitialLoading={isInitialLoading} scrollToSection={scrollToSection} />
+                <Home scrollToSection={scrollToSection} />
               </PageWrapper>
             } />
             <Route path="/portfolio" element={
               <PageWrapper>
                 <PortfolioPage />
+              </PageWrapper>
+            } />
+            <Route path="/portfolio/:slug" element={
+              <PageWrapper>
+                <ProjectDetailPage notFoundElement={<NotFoundPage />} />
               </PageWrapper>
             } />
             <Route path="/about" element={
@@ -701,6 +412,41 @@ function AppContent() {
                 <TermsPage />
               </PageWrapper>
             } />
+            <Route path="/it" element={
+              <PageWrapper>
+                <Home scrollToSection={scrollToSection} />
+              </PageWrapper>
+            } />
+            <Route path="/it/portfolio" element={
+              <PageWrapper>
+                <PortfolioPage />
+              </PageWrapper>
+            } />
+            <Route path="/it/portfolio/:slug" element={
+              <PageWrapper>
+                <ProjectDetailPage notFoundElement={<NotFoundPage />} />
+              </PageWrapper>
+            } />
+            <Route path="/it/about" element={
+              <PageWrapper>
+                <AboutPage />
+              </PageWrapper>
+            } />
+            <Route path="/it/contact" element={
+              <PageWrapper>
+                <ContactPage />
+              </PageWrapper>
+            } />
+            <Route path="/it/cookies" element={
+              <PageWrapper>
+                <CookiesPage />
+              </PageWrapper>
+            } />
+            <Route path="/it/terms" element={
+              <PageWrapper>
+                <TermsPage />
+              </PageWrapper>
+            } />
             <Route path="/transfer" element={
               <PageWrapper>
                 <TransferPage />
@@ -709,6 +455,11 @@ function AppContent() {
             <Route path="/t/:id" element={
               <PageWrapper>
                 <DownloadPage />
+              </PageWrapper>
+            } />
+            <Route path="*" element={
+              <PageWrapper>
+                <NotFoundPage />
               </PageWrapper>
             } />
           </Routes>
@@ -737,59 +488,73 @@ function AppContent() {
                   referrerPolicy="no-referrer"
                 />
               </motion.div>
-              <p className="text-white/40 text-sm max-w-sm leading-relaxed">
-                Elevating stories through cinematic motion and visionary design. Based in the heart of Italy, working worldwide.
+              <p className="text-white/65 text-sm max-w-sm leading-relaxed">
+                {t.footer.tagline}
               </p>
             </div>
             
             <div className="space-y-6">
-              <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/20">Legal</h4>
+              <h4 className="text-xs font-bold uppercase tracking-widest text-white/65">{t.footer.legalHeading}</h4>
               <ul className="space-y-4">
                 <li>
-                  <Link to="/cookies" className="text-sm text-white/40 hover:text-white transition-colors">Cookies Policy</Link>
+                  <Link to={getLocalizedPath('/cookies', lang)} className="text-sm text-white/65 hover:text-white transition-colors">{t.footer.cookiePolicy}</Link>
                 </li>
                 <li>
-                  <Link to="/terms" className="text-sm text-white/40 hover:text-white transition-colors">Terms & Conditions</Link>
+                  <Link to={getLocalizedPath('/terms', lang)} className="text-sm text-white/65 hover:text-white transition-colors">{t.footer.terms}</Link>
                 </li>
               </ul>
             </div>
             
             <div className="space-y-6 text-right md:text-left">
-              <h4 className="text-[10px] font-bold uppercase tracking-widest text-white/20">Social</h4>
+              <h4 className="text-xs font-bold uppercase tracking-widest text-white/65">{t.footer.socialHeading}</h4>
               <div className="flex gap-6 justify-end md:justify-start">
                 <motion.a 
                   whileHover={isMobile ? {} : { y: -5, scale: 1.1 }}
-                  href="#" className="text-white/40 hover:text-white transition-colors"
+                  href={SOCIAL_LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.instagram}
+                  className="text-white/65 hover:text-white transition-colors"
                 >
                   <Instagram size={20} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { y: -5, scale: 1.1 }}
-                  href="#" className="text-white/40 hover:text-white transition-colors"
+                  href={SOCIAL_LINKS.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.youtube}
+                  className="text-white/65 hover:text-white transition-colors"
                 >
                   <Youtube size={20} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { y: -5, scale: 1.1 }}
-                  href="#" className="text-white/40 hover:text-white transition-colors"
+                  href={SOCIAL_LINKS.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.tiktok}
+                  className="text-white/65 hover:text-white transition-colors"
                 >
                   <Music2 size={20} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { y: -5, scale: 1.1 }}
-                  href="https://www.behance.net/tiscollyproductions"
+                  href={SOCIAL_LINKS.behance}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/40 hover:text-white transition-colors"
+                  aria-label={t.social.behance}
+                  className="text-white/65 hover:text-white transition-colors"
                 >
                   <Behance size={20} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { y: -5, scale: 1.1 }}
-                  href="https://www.linkedin.com/company/tiscollyproductions/?viewAsMember=true"
+                  href={SOCIAL_LINKS.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white/40 hover:text-white transition-colors"
+                  aria-label={t.social.linkedin}
+                  className="text-white/65 hover:text-white transition-colors"
                 >
                   <Linkedin size={20} />
                 </motion.a>
@@ -798,11 +563,11 @@ function AppContent() {
           </div>
           
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/5 gap-4">
-            <div className="text-white/20 text-[10px] uppercase tracking-widest font-bold">
-              © 2026 Tiscolly Productions. All rights reserved.
+            <div className="text-white/65 text-xs uppercase tracking-widest font-bold">
+              {t.footer.copyright}
             </div>
-            <div className="text-white/20 text-[10px] uppercase tracking-widest font-bold">
-              Crafted with passion in Italy
+            <div className="text-white/65 text-xs uppercase tracking-widest font-bold">
+              {t.footer.craftedIn}
             </div>
           </div>
         </div>
@@ -811,10 +576,12 @@ function AppContent() {
   );
 }
 
-function Home({ isInitialLoading, scrollToSection }: { isInitialLoading: boolean, scrollToSection: (id: string) => void }) {
+function Home({ scrollToSection }: { scrollToSection: (id: string) => void }) {
   const location = useLocation();
   const navigate = useNavigate();
   const hasScrolled = useRef(false);
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
 
   useEffect(() => {
     if (location.state?.scrollTo && !hasScrolled.current) {
@@ -834,12 +601,14 @@ function Home({ isInitialLoading, scrollToSection }: { isInitialLoading: boolean
 
   return (
     <div className="flex flex-col">
-      <Helmet>
-        <title>Tiscollyproductions | Creative agency</title>
-        <meta name="description" content="Tiscolly Productions is a creative agency in Italy specializing in cinematic motion, visionary design, and immersive storytelling." />
-      </Helmet>
+      <SeoHead
+        lang={lang}
+        title={t.meta.home.title}
+        description={t.meta.home.description}
+        alternatePath="/"
+      />
       <section id="home">
-        <HeroSection isInitialLoading={isInitialLoading} scrollToSection={scrollToSection} />
+        <HeroSection scrollToSection={scrollToSection} />
       </section>
 
       <section id="about">
@@ -858,7 +627,9 @@ function Home({ isInitialLoading, scrollToSection }: { isInitialLoading: boolean
 }
 
 function AboutPage() {
-  const navigate = useNavigate();
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
   const isMobile = useIsMobile();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -900,10 +671,12 @@ function AboutPage() {
 
   return (
     <div className="pt-32 pb-20 bg-dark min-h-screen relative overflow-hidden" onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
-      <Helmet>
-        <title>About Us | Tiscolly Productions</title>
-        <meta name="description" content="Learn more about Tiscolly Productions, our story, and our cinematic philosophy." />
-      </Helmet>
+      <SeoHead
+        lang={lang}
+        title={t.meta.about.title}
+        description={t.meta.about.description}
+        alternatePath="/about"
+      />
       {/* Dot Grid Background */}
       <div className="absolute inset-0 opacity-20 pointer-events-none" 
            style={{ 
@@ -921,30 +694,30 @@ function AboutPage() {
           >
             <div className="flex items-center gap-4 mb-8">
               <div className="w-8 h-[1px] bg-white/20" />
-              <div className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/40">
-                Our Story
+              <div className="text-xs font-bold uppercase tracking-[0.4em] text-white/65">
+                {t.aboutPage.eyebrow}
               </div>
             </div>
             
             <h1 className="text-5xl md:text-8xl font-display font-bold tracking-tighter uppercase mb-12 leading-[0.9]">
-              We Don't Just Film.<br />We Create <span className="text-glow">Vortexes</span>.
+              {t.aboutPage.headingLine1}<br />{t.aboutPage.headingPrefix} <span className="text-glow">{t.aboutPage.headingHighlight}</span>.
             </h1>
 
             <div className="space-y-6 text-white/70 text-lg leading-relaxed max-w-xl mb-12">
               <p>
-                Founded in the heart of Italy, Tiscolly Productions was born from a singular vision: to transform the traditional cinematic experience into a powerful, immersive force. We don't believe in static storytelling; we believe in the "Vortex"—a swirling convergence of emotion, technology, and artistic rebellion.
+                {t.aboutPage.paragraph1}
               </p>
               <p>
-                Our journey started in the vibrant streets of Rome and Naples, where the contrast between ancient history and modern chaos provided the perfect canvas for our experimental approach. We've spent years honing a style that is both raw and polished, blending the grit of documentary filmmaking with the precision of high-end motion design.
+                {t.aboutPage.paragraph2}
               </p>
             </div>
 
             <div className="flex flex-wrap gap-6">
               <Link 
-                to="/contact"
+                to={getLocalizedPath('/contact', lang)}
                 className="px-10 py-5 bg-white text-dark rounded-full font-bold uppercase tracking-widest text-xs hover:scale-105 transition-transform flex items-center gap-3"
               >
-                Start a Project <ArrowRight size={18} />
+                {t.aboutPage.cta} <ArrowRight size={18} />
               </Link>
             </div>
           </motion.div>
@@ -960,7 +733,7 @@ function AboutPage() {
             >
               <img 
                 src="https://i.postimg.cc/nh5gy5nL/WALO-32.jpg" 
-                alt="Visionary" 
+                alt={t.aboutPage.imageAlt} 
                 className="w-full h-full object-cover opacity-80"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -977,29 +750,30 @@ function AboutPage() {
               className="absolute left-[-40px] top-[100px] w-[220px] p-8 bg-zinc-800/90 backdrop-blur-xl rounded-[32px] border border-white/10 shadow-2xl z-30 cursor-default hidden md:block"
             >
               <div className="flex justify-between items-center mb-6">
-                <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Based</span>
-                <ArrowRight size={14} className="text-white/40" />
+                <span className="text-xs uppercase tracking-widest text-white/65 font-bold">{t.floatingCards.basedLabel}</span>
               </div>
               <div className="text-3xl font-display font-bold text-white leading-tight">
-                Rome,<br />Naples
+                {t.floatingCards.basedLine1}<br />{t.floatingCards.basedLine2}
               </div>
             </motion.div>
 
-            <motion.div 
+            <motion.a 
+              href={CONTACT_LINKS.emailHref}
+              aria-label={`${t.floatingCards.emailAriaPrefix} ${CONTACT_LINKS.email}`}
               animate={isMobile ? {} : { y: [0, 20, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
               style={isMobile ? {} : { x: contactsX, y: contactsY }}
               whileHover={isMobile ? {} : { scale: 1.05, zIndex: 40 }}
-              className="absolute right-[-20px] bottom-[80px] w-[300px] p-8 bg-red-600 rounded-[32px] shadow-2xl z-30 cursor-default hidden md:block"
+              className="absolute right-[-20px] bottom-[80px] w-[300px] p-8 bg-red-600 rounded-[32px] shadow-2xl z-30 cursor-pointer hidden md:block"
             >
               <div className="flex justify-between items-center mb-6">
-                <span className="text-[10px] uppercase tracking-widest text-white/80 font-bold">Contacts</span>
+                <span className="text-xs uppercase tracking-widest text-white/80 font-bold">{t.floatingCards.contactsLabel}</span>
                 <ArrowRight size={14} className="text-white/80" />
               </div>
               <div className="text-base font-bold text-white mb-2 whitespace-nowrap">
-                info@tiscollyproductions.it
+                {CONTACT_LINKS.email}
               </div>
-            </motion.div>
+            </motion.a>
 
             <motion.div 
               animate={isMobile ? {} : { x: [0, 15, 0] }}
@@ -1009,33 +783,56 @@ function AboutPage() {
               className="absolute right-[10px] top-[50px] w-[200px] p-8 bg-white rounded-[32px] shadow-2xl z-30 cursor-default hidden md:block"
             >
               <div className="flex justify-between items-center mb-8">
-                <span className="text-[10px] uppercase tracking-widest text-dark/40 font-bold">Follow Us</span>
-                <div className="bg-red-600 text-white text-[10px] px-2 py-0.5 rounded-full font-bold">LIVE</div>
+                <span className="text-xs uppercase tracking-widest text-dark/70 font-bold">{t.floatingCards.followUsLabel}</span>
+                <div className="bg-red-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">{t.floatingCards.liveBadge}</div>
               </div>
               <div className="flex justify-between items-center gap-3">
-                <motion.a whileHover={isMobile ? {} : { scale: 1.2 }} href="#" className="text-dark/80 hover:text-red-600 transition-colors">
+                <motion.a 
+                  whileHover={isMobile ? {} : { scale: 1.2 }} 
+                  href={SOCIAL_LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.instagram}
+                  className="text-dark/80 hover:text-red-600 transition-colors"
+                >
                   <Instagram size={24} />
                 </motion.a>
-                <motion.a whileHover={isMobile ? {} : { scale: 1.2 }} href="#" className="text-dark/80 hover:text-red-600 transition-colors">
+                <motion.a 
+                  whileHover={isMobile ? {} : { scale: 1.2 }} 
+                  href={SOCIAL_LINKS.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.youtube}
+                  className="text-dark/80 hover:text-red-600 transition-colors"
+                >
                   <Youtube size={24} />
                 </motion.a>
-                <motion.a whileHover={isMobile ? {} : { scale: 1.2 }} href="#" className="text-dark/80 hover:text-red-600 transition-colors">
+                <motion.a 
+                  whileHover={isMobile ? {} : { scale: 1.2 }} 
+                  href={SOCIAL_LINKS.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.tiktok}
+                  className="text-dark/80 hover:text-red-600 transition-colors"
+                >
                   <Music2 size={24} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { scale: 1.2 }} 
-                  href="https://www.behance.net/tiscollyproductions" 
+                  href={SOCIAL_LINKS.behance}
                   target="_blank" 
                   rel="noopener noreferrer" 
+                  aria-label={t.social.behance}
                   className="text-dark/80 hover:text-red-600 transition-colors"
                 >
                   <Behance size={24} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { scale: 1.2 }} 
-                  href="https://www.linkedin.com/company/tiscollyproductions/?viewAsMember=true" 
+                  href={SOCIAL_LINKS.linkedin}
                   target="_blank" 
                   rel="noopener noreferrer" 
+                  aria-label={t.social.linkedin}
                   className="text-dark/80 hover:text-red-600 transition-colors"
                 >
                   <Linkedin size={24} />
@@ -1048,11 +845,7 @@ function AboutPage() {
         {/* Philosophy Section */}
         <div className="mt-32 pt-20 border-t border-white/10">
           <div className="grid md:grid-cols-3 gap-12">
-            {[
-              { title: "Innovation", desc: "We constantly push the boundaries of what's possible with motion design and cinematic techniques.", icon: "✨" },
-              { title: "Emotion", desc: "Every frame must serve a purpose. We prioritize the emotional heartbeat of every story we tell.", icon: "❤️" },
-              { title: "Impact", desc: "We create visuals that stick. Our work is designed to leave a lasting impression on the viewer's mind.", icon: "💥" }
-            ].map((item, i) => (
+            {t.aboutPage.philosophy.map((item, i) => (
               <motion.div 
                 key={item.title}
                 initial={{ opacity: 0, y: 30 }}
@@ -1079,7 +872,7 @@ function AboutPage() {
                   <h3 className="text-2xl font-display font-bold uppercase mb-4 text-white group-hover:text-glow transition-all duration-500">
                     {item.title}
                   </h3>
-                  <p className="text-white/40 text-sm leading-relaxed group-hover:text-white/60 transition-colors duration-500">
+                  <p className="text-white/65 text-sm leading-relaxed group-hover:text-white/85 transition-colors duration-500">
                     {item.desc}
                   </p>
                 </div>
@@ -1097,6 +890,9 @@ function AboutPage() {
 
 function ShowreelSection() {
   const containerRef = useRef(null);
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
   const isMobile = useIsMobile();
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -1104,8 +900,6 @@ function ShowreelSection() {
   });
 
   const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-5, 5]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1, 0.8]);
 
   return (
     <div ref={containerRef} className="py-16 relative overflow-visible">
@@ -1117,13 +911,13 @@ function ShowreelSection() {
       >
         <div className="flex items-center gap-4 mb-6">
           <div className="w-8 h-[1px] bg-white/20" />
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/40">
-            Showreel 2025
+          <h2 className="text-xs font-bold uppercase tracking-[0.4em] text-white/65">
+            {t.showreel.eyebrow}
           </h2>
           <div className="w-8 h-[1px] bg-white/20" />
         </div>
         <h3 className="text-4xl md:text-7xl font-display font-bold tracking-tighter uppercase text-center max-w-4xl leading-[0.9]">
-          Experience the Cinematic <span className="text-glow">Vortex</span>
+          {t.showreel.headingPrefix} <span className="text-glow">{t.showreel.headingHighlight}</span>
         </h3>
       </motion.div>
 
@@ -1148,13 +942,13 @@ function ShowreelSection() {
 
         {/* Floating Video Container */}
         <motion.div 
-          style={isMobile ? {} : { y, rotate, scale }}
+          style={isMobile ? {} : { y }}
           className="relative aspect-video w-full rounded-[40px] overflow-hidden shadow-[0_0_50px_rgba(255,255,255,0.05)] border border-white/10 bg-zinc-900 group z-10"
         >
           <iframe 
             className="absolute inset-0 w-full h-full"
             src="https://www.youtube.com/embed/KK5qgl5COU0?si=bQaGOn01R3FIpcsH" 
-            title="YouTube video player" 
+            title={t.showreel.iframeTitle} 
             frameBorder="0" 
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
             referrerPolicy="strict-origin-when-cross-origin" 
@@ -1168,15 +962,14 @@ function ShowreelSection() {
           <div className="absolute bottom-8 right-8 w-4 h-4 border-b-2 border-r-2 border-white/20 pointer-events-none" />
         </motion.div>
       </div>
-
-      {/* Bottom transition gradient to smooth the cut */}
-      <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-dark via-dark/80 to-transparent pointer-events-none z-20" />
     </div>
   );
 }
 
 function HomePortfolio() {
-  const navigate = useNavigate();
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
   const isMobile = useIsMobile();
   
   // Helper to parse date for sorting
@@ -1212,12 +1005,12 @@ function HomePortfolio() {
         >
           <div className="flex items-center gap-4">
             <div className="w-8 h-[1px] bg-white/20" />
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/40">
-              Latest Works
+            <h2 className="text-xs font-bold uppercase tracking-[0.4em] text-white/65">
+              {t.homePortfolio.eyebrow}
             </h2>
           </div>
           <h3 className="text-4xl md:text-6xl font-display font-bold tracking-tighter uppercase">
-            Recent Creations
+            {t.homePortfolio.heading}
           </h3>
         </motion.div>
 
@@ -1229,36 +1022,36 @@ function HomePortfolio() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.2 }}
-              className="group cursor-pointer"
-              onClick={() => navigate('/portfolio')}
             >
-              <div className="aspect-[4/5] rounded-3xl overflow-hidden glass relative mb-6">
-                <img 
-                  src={project.image} 
-                  alt={project.title} 
-                  className={`w-full h-full object-cover opacity-60 transition-all duration-700 ${isMobile ? '' : 'group-hover:scale-110 group-hover:opacity-80'}`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-transparent to-transparent opacity-60" />
-                
-                <div className="absolute bottom-8 left-8 right-8">
-                  <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2">{project.category}</p>
-                  <h4 className="text-xl font-display font-bold text-white leading-tight uppercase">{project.title}</h4>
+              <Link to={getLocalizedPath(`/portfolio/${project.slug}`, lang)} className="group block">
+                <div className="aspect-[4/5] rounded-3xl overflow-hidden glass relative mb-6">
+                  <img 
+                    src={project.image} 
+                    alt={project.title} 
+                    className={`w-full h-full object-cover opacity-60 transition-all duration-700 ${isMobile ? '' : 'group-hover:scale-110 group-hover:opacity-80'}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark/80 via-transparent to-transparent opacity-60" />
+                  
+                  <div className="absolute bottom-8 left-8 right-8">
+                    <p className="text-xs font-bold uppercase tracking-[0.3em] text-white/65 mb-2">{t.portfolioPage.categories[project.category]}</p>
+                    <h4 className="text-xl font-display font-bold text-white leading-tight uppercase">{project.title}</h4>
+                  </div>
                 </div>
-              </div>
+              </Link>
             </motion.div>
           ))}
         </div>
 
         <div className="flex justify-center">
-          <button 
-            onClick={() => navigate('/portfolio')}
+          <Link 
+            to={getLocalizedPath('/portfolio', lang)}
             className="px-10 py-5 border border-white/20 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-white hover:text-dark transition-all flex items-center gap-3 group"
           >
-            View Full Portfolio
+            {t.homePortfolio.cta}
             <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-          </button>
+          </Link>
         </div>
       </div>
     </section>
@@ -1266,298 +1059,32 @@ function HomePortfolio() {
 }
 
 function ContactPage() {
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
     <div className="pt-20">
-      <Helmet>
-        <title>Contact Us | Tiscolly Productions</title>
-        <meta name="description" content="Get in touch with Tiscolly Productions for your next video production project in Italy." />
-      </Helmet>
-      <ContactSection isPage={true} />
-    </div>
-  );
-}
-
-function PortfolioPage() {
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  return (
-    <div className="pt-20">
-      <Helmet>
-        <title>Portfolio | Tiscolly Productions</title>
-        <meta name="description" content="Explore our portfolio of cinematic films, editing, motion graphics, and photography." />
-      </Helmet>
-      <PortfolioSection isPage={true} />
-    </div>
-  );
-}
-
-function PortfolioSection({ isPage = false }: { isPage?: boolean }) {
-  const [activeCategory, setActiveCategory] = useState('FILM');
-  const categories = ['FILM', 'EDITING AND MOTION', 'GRAPHICS', 'PHOTO'];
-
-  return (
-    <div className="bg-dark min-h-screen flex flex-col pt-32 relative overflow-hidden">
-      {/* Dot Grid Background */}
-      <div className="absolute inset-0 opacity-20 pointer-events-none" 
-           style={{ 
-             backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px)', 
-             backgroundSize: '30px 30px' 
-           }} 
+      <SeoHead
+        lang={lang}
+        title={t.meta.contact.title}
+        description={t.meta.contact.description}
+        alternatePath="/contact"
       />
-      <div className="container mx-auto px-6 md:px-12 mb-12 relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="flex flex-col gap-6"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-8 h-[1px] bg-white/20" />
-            {isPage ? (
-              <h1 className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/40">
-                Portfolio
-              </h1>
-            ) : (
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/40">
-                Portfolio
-              </h2>
-            )}
-          </div>
-          
-          <div className="relative w-full md:w-fit group/scroll">
-            <div className="flex items-center gap-2 md:gap-1 p-1 glass rounded-full w-full overflow-x-auto no-scrollbar relative scroll-smooth px-2 md:px-1">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`relative px-5 md:px-6 py-2.5 md:py-2 rounded-full text-[10px] font-bold uppercase tracking-widest transition-all whitespace-nowrap z-10 flex-shrink-0 ${activeCategory === cat ? 'text-dark' : 'text-white/40 hover:text-white'}`}
-                >
-                  {activeCategory === cat && (
-                    <motion.div 
-                      layoutId="activeCategory"
-                      className="absolute inset-0 bg-white rounded-full -z-10"
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                  {cat}
-                </button>
-              ))}
-              <div className="w-8 md:hidden flex-shrink-0" />
-            </div>
-            {/* Mobile scroll indicator fade */}
-            <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-dark to-transparent pointer-events-none md:hidden rounded-r-full opacity-60" />
-          </div>
-        </motion.div>
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeCategory}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -30 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <CategorySection category={activeCategory} />
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function CategorySection({ category }: { category: string }) {
-  const isMobile = useIsMobile();
-  const filteredProjects = PROJECTS.filter(p => p.category === category);
-  const [activeProject, setActiveProject] = useState(0);
-  const project = filteredProjects[activeProject] || filteredProjects[0];
-
-  if (!project) return null;
-
-  return (
-    <div className="container mx-auto px-6 md:px-12 mb-20 relative group/section">
-      {/* Navigation Arrows - Outside the card */}
-      {filteredProjects.length > 1 && (
-        <>
-          <button 
-            onClick={() => setActiveProject((prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length)}
-            className="absolute left-2 md:-left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center hover:scale-125 transition-all z-50 group/btn glass rounded-full md:glass-none md:border-none"
-          >
-            <ChevronLeft size={24} className="md:w-8 md:h-8 group-hover/btn:-translate-x-1 transition-transform" />
-          </button>
-          <button 
-            onClick={() => setActiveProject((prev) => (prev + 1) % filteredProjects.length)}
-            className="absolute right-2 md:-right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 flex items-center justify-center hover:scale-125 transition-all z-50 group/btn glass rounded-full md:glass-none md:border-none"
-          >
-            <ChevronRight size={24} className="md:w-8 md:h-8 group-hover/btn:translate-x-1 transition-transform" />
-          </button>
-        </>
-      )}
-
-      <div className="md:h-[650px] relative flex flex-col md:flex-row glass-dark rounded-[40px] overflow-hidden border border-white/10 shadow-[0_40px_100px_rgba(0,0,0,0.8)] group/card">
-        {/* Liquid Background Effect */}
-        <div className="absolute inset-0 opacity-30 pointer-events-none overflow-hidden">
-          {!isMobile && (
-            <>
-              <motion.div 
-                animate={{ 
-                  scale: [1, 1.2, 1],
-                  rotate: [0, 5, 0],
-                  x: [0, 20, 0]
-                }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                className="absolute -top-[20%] -right-[20%] w-[60%] h-[60%] bg-blue-600/20 rounded-full blur-[120px]"
-              />
-              <motion.div 
-                animate={{ 
-                  scale: [1, 1.3, 1],
-                  rotate: [0, -8, 0],
-                  x: [0, -30, 0]
-                }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear", delay: 2 }}
-                className="absolute -bottom-[20%] -left-[20%] w-[70%] h-[70%] bg-red-600/10 rounded-full blur-[150px]"
-              />
-            </>
-          )}
-        </div>
-
-        {/* Main Content Area */}
-        <div className="flex-1 relative overflow-hidden min-h-[60vh] md:min-h-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
-            >
-              <img 
-                src={project.image} 
-                alt={project.title} 
-                className={`w-full h-full object-cover opacity-60 transition-transform duration-[2s] ${isMobile ? '' : 'group-hover/card:scale-105'}`}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-dark/90 via-dark/40 to-transparent" />
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="relative z-10 h-full flex flex-col justify-start px-6 md:px-20 pt-16 md:pt-24 pb-12">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-4 mb-6"
-            >
-              <div className="w-12 h-[1px] bg-white/40" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-white/60">{category}</span>
-            </motion.div>
-
-            <div className="min-h-[120px] md:min-h-[160px] flex flex-col justify-end mb-6">
-              <motion.h2 
-                key={`title-${project.id}`}
-                initial={{ opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="text-4xl md:text-6xl font-display font-bold tracking-tighter uppercase text-glow whitespace-pre-line"
-              >
-                {project.title}
-              </motion.h2>
-            </div>
-
-            <motion.p 
-              key={`desc-${project.id}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="text-white/50 max-w-xl text-sm md:text-base leading-relaxed line-clamp-4 md:line-clamp-none"
-            >
-              {project.description}
-            </motion.p>
-          </div>
-        </div>
-
-        {/* Right Sidebar */}
-        <div className="w-full md:w-96 glass-dark border-l border-white/10 p-8 md:p-12 flex flex-col justify-between relative z-20">
-          <div className="space-y-10">
-            {[
-              { label: "PREMIERE", value: project.premiere },
-              { 
-                label: project.title === "THE CLOCK" 
-                  ? "DIRECTOR & MOTION DESIGNER" 
-                  : project.category === 'GRAPHICS' 
-                    ? "GRAPHIC DESIGNER" 
-                    : project.category === 'PHOTO' 
-                      ? "PHOTOGRAPHER" 
-                      : "DIRECTOR", 
-                value: project.director 
-              },
-              { label: "PRODUCTION BY", value: project.music },
-              { label: "GENRE", value: project.genre }
-            ].map((item, i) => (
-              <motion.div 
-                key={item.label}
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 + i * 0.1 }}
-                className="group/item"
-              >
-                <h4 className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/40 mb-2 group-hover/item:text-red-500 transition-colors">{item.label}</h4>
-                <p className="text-[11px] font-bold uppercase whitespace-pre-line leading-relaxed text-white/80 group-hover/item:text-white transition-colors">{item.value}</p>
-              </motion.div>
-            ))}
-          </div>
-
-          <div 
-            className={`mt-12 group relative ${project.videoUrl ? 'cursor-pointer' : 'cursor-default'}`}
-            onClick={() => project.videoUrl && window.open(project.videoUrl, '_blank')}
-          >
-            <div className="aspect-video rounded-2xl overflow-hidden glass relative shadow-2xl">
-              <img 
-                src={project.image} 
-                alt="Trailer" 
-                className={`w-full h-full object-cover opacity-60 transition-transform duration-700 ${project.videoUrl ? 'group-hover:scale-110' : ''}`}
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-              {project.videoUrl && project.category !== 'GRAPHICS' && project.category !== 'PHOTO' && (
-                <div className="absolute inset-0 flex items-center justify-center bg-dark/20 group-hover:bg-dark/0 transition-colors">
-                  <div className="w-14 h-14 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white group-hover:scale-110 group-hover:bg-white group-hover:text-dark transition-all duration-500 shadow-xl">
-                    <Play size={20} fill="currentColor" />
-                  </div>
-                </div>
-              )}
-            </div>
-            {project.videoUrl && (
-              <div className="flex items-center justify-center gap-2 mt-6">
-                <div className="w-1 h-1 rounded-full bg-red-600 animate-pulse" />
-                <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-white/60 group-hover:text-white transition-colors">Watch Now</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Project Indicator Dots */}
-      <div className="flex justify-center gap-3 mt-12">
-        {filteredProjects.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveProject(i)}
-            className={`w-2 h-2 rounded-full transition-all duration-500 ${activeProject === i ? 'w-8 bg-white' : 'bg-white/20 hover:bg-white/40'}`}
-          />
-        ))}
-      </div>
+      <ContactSection isPage={true} />
     </div>
   );
 }
 
 function ContactSection({ isPage = false }: { isPage?: boolean }) {
   const containerRef = useRef(null);
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
   const isMobile = useIsMobile();
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -1591,11 +1118,11 @@ function ContactSection({ isPage = false }: { isPage?: boolean }) {
           <div>
             {isPage ? (
               <h1 className="text-5xl sm:text-6xl md:text-8xl font-display font-bold tracking-tighter uppercase leading-none">
-                Contacts
+                {t.contact.heading}
               </h1>
             ) : (
               <h2 className="text-5xl sm:text-6xl md:text-8xl font-display font-bold tracking-tighter uppercase leading-none">
-                Contacts
+                {t.contact.heading}
               </h2>
             )}
           </div>
@@ -1610,13 +1137,16 @@ function ContactSection({ isPage = false }: { isPage?: boolean }) {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="space-y-4"
           >
-            <div className="flex items-center gap-3 text-white/40">
+            <div className="flex items-center gap-3 text-white/65">
               <Phone size={14} className="text-white" />
-              <span className="text-[10px] uppercase tracking-widest font-bold">Phone</span>
+              <span className="text-xs uppercase tracking-widest font-bold">{t.contact.phoneLabel}</span>
             </div>
-            <p className="text-sm text-white/60 leading-relaxed font-bold">
-              +39 3336826451
-            </p>
+            <a
+              href={CONTACT_LINKS.phoneHref}
+              className="text-sm text-white/75 hover:text-white transition-colors leading-relaxed font-bold inline-block"
+            >
+              {CONTACT_LINKS.phone}
+            </a>
           </motion.div>
 
           <motion.div 
@@ -1626,13 +1156,16 @@ function ContactSection({ isPage = false }: { isPage?: boolean }) {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="space-y-4"
           >
-            <div className="flex items-center gap-3 text-white/40">
+            <div className="flex items-center gap-3 text-white/65">
               <Mail size={14} className="text-white" />
-              <span className="text-[10px] uppercase tracking-widest font-bold">E-mail</span>
+              <span className="text-xs uppercase tracking-widest font-bold">{t.contact.emailLabel}</span>
             </div>
-            <p className="text-sm text-white/60 leading-relaxed font-bold">
-              info@tiscollyproductions.it
-            </p>
+            <a
+              href={CONTACT_LINKS.emailHref}
+              className="text-sm text-white/75 hover:text-white transition-colors leading-relaxed font-bold inline-block"
+            >
+              {CONTACT_LINKS.email}
+            </a>
           </motion.div>
 
           <motion.div 
@@ -1642,33 +1175,53 @@ function ContactSection({ isPage = false }: { isPage?: boolean }) {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="space-y-4"
           >
-            <div className="flex items-center gap-3 text-white/40">
+            <div className="flex items-center gap-3 text-white/65">
               <Instagram size={14} className="text-white" />
-              <span className="text-[10px] uppercase tracking-widest font-bold">Social</span>
+              <span className="text-xs uppercase tracking-widest font-bold">{t.contact.socialLabel}</span>
             </div>
             <div className="flex gap-6">
-              <a href="#" className="text-white/40 hover:text-white transition-colors">
+              <a 
+                href={SOCIAL_LINKS.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.social.instagram}
+                className="text-white/65 hover:text-white transition-colors"
+              >
                 <Instagram size={18} />
               </a>
-              <a href="#" className="text-white/40 hover:text-white transition-colors">
+              <a 
+                href={SOCIAL_LINKS.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.social.youtube}
+                className="text-white/65 hover:text-white transition-colors"
+              >
                 <Youtube size={18} />
               </a>
-              <a href="#" className="text-white/40 hover:text-white transition-colors">
+              <a 
+                href={SOCIAL_LINKS.tiktok}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t.social.tiktok}
+                className="text-white/65 hover:text-white transition-colors"
+              >
                 <Music2 size={18} />
               </a>
               <a 
-                href="https://www.behance.net/tiscollyproductions" 
+                href={SOCIAL_LINKS.behance}
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-white/40 hover:text-white transition-colors"
+                aria-label={t.social.behance}
+                className="text-white/65 hover:text-white transition-colors"
               >
                 <Behance size={18} />
               </a>
               <a 
-                href="https://www.linkedin.com/company/tiscollyproductions/?viewAsMember=true" 
+                href={SOCIAL_LINKS.linkedin}
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="text-white/40 hover:text-white transition-colors"
+                aria-label={t.social.linkedin}
+                className="text-white/65 hover:text-white transition-colors"
               >
                 <Linkedin size={18} />
               </a>
@@ -1686,17 +1239,17 @@ function ContactSection({ isPage = false }: { isPage?: boolean }) {
         >
           <div className="flex items-center gap-4 mb-8">
             <div className="w-1 h-4 bg-white" />
-            <span className="text-[10px] uppercase tracking-widest font-bold text-white/40">
-              Get in touch
+            <span className="text-xs uppercase tracking-widest font-bold text-white/65">
+              {t.contact.getInTouch}
             </span>
           </div>
 
           <a 
-            href="mailto:info@tiscollyproductions.it"
+            href={CONTACT_LINKS.emailHref}
             className="group relative inline-block"
           >
             <h3 className="text-7xl md:text-9xl font-display font-bold uppercase tracking-tighter leading-none transition-all duration-500 group-hover:italic group-hover:tracking-normal">
-              Write us
+              {t.contact.writeToUs}
             </h3>
             <div className="absolute -bottom-4 left-0 w-0 h-1 bg-white transition-all duration-500 group-hover:w-full" />
             <div className="absolute -right-12 top-1/2 -translate-y-1/2 opacity-0 -translate-x-4 transition-all duration-500 group-hover:opacity-100 group-hover:translate-x-0">
@@ -1709,9 +1262,11 @@ function ContactSection({ isPage = false }: { isPage?: boolean }) {
   );
 }
 
-function HeroSection({ isInitialLoading, scrollToSection }: { isInitialLoading: boolean, scrollToSection: (id: string) => void }) {
+function HeroSection({ scrollToSection }: { scrollToSection: (id: string) => void }) {
   const containerRef = useRef(null);
-  const navigate = useNavigate();
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
   const isMobile = useIsMobile();
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -1737,7 +1292,7 @@ function HeroSection({ isInitialLoading, scrollToSection }: { isInitialLoading: 
             <iframe
               className="absolute top-1/2 left-1/2 w-[100vw] h-[56.25vw] min-h-[100vh] min-w-[177.77vh] -translate-x-1/2 -translate-y-1/2"
               src="https://www.youtube.com/embed/gYgkvB4Y7gA?si=IV9utfBDfhIEDzZP&autoplay=1&mute=1&controls=0&loop=1&playlist=gYgkvB4Y7gA&rel=0&enablejsapi=1"
-              title="YouTube video player"
+              title={t.hero.videoTitle}
               frameBorder="0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
@@ -1757,106 +1312,102 @@ function HeroSection({ isInitialLoading, scrollToSection }: { isInitialLoading: 
           <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/5 rounded-full blur-[150px]" />
         </motion.div>
 
-        <AnimatePresence>
-          {!isInitialLoading && (
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: isMobile ? 0.5 : 1 }}
-              className="relative z-10 container mx-auto px-6 md:px-12 flex flex-col items-center text-center pt-20"
+        <motion.div 
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: isMobile ? 0.5 : 1 }}
+          className="relative z-10 container mx-auto px-6 md:px-12 flex flex-col items-center text-center pt-20"
+        >
+          <div className="max-w-5xl">
+            <motion.h1 
+              initial={{ opacity: 0, y: 50, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 0.3, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+              className="text-5xl sm:text-6xl md:text-[7vw] font-display font-bold leading-[0.85] tracking-tighter mb-8 text-glow uppercase select-none"
             >
-              <div className="max-w-5xl">
-                <motion.h1 
-                  initial={{ opacity: 0, y: 50, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ delay: 0.3, duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-5xl sm:text-6xl md:text-[7vw] font-display font-bold leading-[0.85] tracking-tighter mb-8 text-glow uppercase select-none"
-                >
-                  <div className="flex flex-wrap justify-center">
-                    {"IGNITE".split("").map((char, i) => (
-                      <motion.span
-                        key={i}
-                        className="inline-block"
-                        whileHover={isMobile ? {} : { 
-                          fontStyle: 'italic', 
-                          fontWeight: '900',
-                          scale: 1.1,
-                          color: '#fff',
-                          textShadow: '0 0 20px rgba(255,255,255,0.5)'
-                        }}
-                        transition={{ type: "spring", stiffness: 300, damping: 10 }}
-                      >
-                        {char}
-                      </motion.span>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap justify-center">
-                    {"YOUR".split("").map((char, i) => (
-                      <motion.span
-                        key={i}
-                        className="inline-block"
-                        whileHover={isMobile ? {} : { 
-                          fontStyle: 'italic', 
-                          fontWeight: '900',
-                          scale: 1.1,
-                          color: '#fff',
-                          textShadow: '0 0 20px rgba(255,255,255,0.5)'
-                        }}
-                        transition={{ type: "spring", stiffness: 300, damping: 10 }}
-                      >
-                        {char}
-                      </motion.span>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap justify-center">
-                    {"VORTEX".split("").map((char, i) => (
-                      <motion.span
-                        key={i}
-                        className="inline-block"
-                        whileHover={isMobile ? {} : { 
-                          fontStyle: 'italic', 
-                          fontWeight: '900',
-                          scale: 1.1,
-                          color: '#fff',
-                          textShadow: '0 0 20px rgba(255,255,255,0.5)'
-                        }}
-                        transition={{ type: "spring", stiffness: 300, damping: 10 }}
-                      >
-                        {char}
-                      </motion.span>
-                    ))}
-                  </div>
-                </motion.h1>
-                
-                <motion.p 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5, duration: 0.8 }}
-                  className="text-lg md:text-xl text-white/50 max-w-2xl mx-auto mb-10 leading-relaxed font-light"
-                >
-                  Unleash the power of cinematic storytelling. We turn your vision into a swirling force of visual impact that captures the world's attention.
-                </motion.p>
-
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.7 }}
-                  className="flex justify-center gap-6"
-                >
-                  <button 
-                    onClick={() => navigate('/portfolio')}
-                    className="px-10 py-5 bg-white text-dark rounded-full font-bold flex items-center gap-3 hover:scale-105 transition-transform group"
+              <div className="flex flex-wrap justify-center">
+                {t.hero.line1.split("").map((char, i) => (
+                  <motion.span
+                    key={i}
+                    className="inline-block"
+                    whileHover={isMobile ? {} : { 
+                      fontStyle: 'italic', 
+                      fontWeight: '900',
+                      scale: 1.1,
+                      color: '#fff',
+                      textShadow: '0 0 20px rgba(255,255,255,0.5)'
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 10 }}
                   >
-                    Explore Portfolio 
-                    <motion.span animate={isMobile ? {} : { x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
-                      <ArrowRight size={22} />
-                    </motion.span>
-                  </button>
-                </motion.div>
+                    {char}
+                  </motion.span>
+                ))}
               </div>
+              <div className="flex flex-wrap justify-center">
+                {t.hero.line2.split("").map((char, i) => (
+                  <motion.span
+                    key={i}
+                    className="inline-block"
+                    whileHover={isMobile ? {} : { 
+                      fontStyle: 'italic', 
+                      fontWeight: '900',
+                      scale: 1.1,
+                      color: '#fff',
+                      textShadow: '0 0 20px rgba(255,255,255,0.5)'
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 10 }}
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </motion.span>
+                ))}
+              </div>
+              <div className="flex flex-wrap justify-center">
+                {t.hero.line3.split("").map((char, i) => (
+                  <motion.span
+                    key={i}
+                    className="inline-block"
+                    whileHover={isMobile ? {} : { 
+                      fontStyle: 'italic', 
+                      fontWeight: '900',
+                      scale: 1.1,
+                      color: '#fff',
+                      textShadow: '0 0 20px rgba(255,255,255,0.5)'
+                    }}
+                    transition={{ type: "spring", stiffness: 300, damping: 10 }}
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </div>
+            </motion.h1>
+            
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5, duration: 0.8 }}
+              className="text-lg md:text-xl text-white/85 max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
+            >
+              {t.hero.subtitle}
+            </motion.p>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 }}
+              className="flex justify-center gap-6"
+            >
+              <Link 
+                to={getLocalizedPath('/portfolio', lang)}
+                className="px-10 py-5 bg-white text-dark rounded-full font-bold flex items-center gap-3 hover:scale-105 transition-transform group"
+              >
+                {t.hero.cta} 
+                <motion.span animate={isMobile ? {} : { x: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.5 }}>
+                  <ArrowRight size={22} />
+                </motion.span>
+              </Link>
             </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        </motion.div>
 
         {/* Decorative Elements */}
         <div className="absolute bottom-0 left-0 w-full h-1/3 bg-gradient-to-t from-dark to-transparent pointer-events-none" />
@@ -1890,7 +1441,9 @@ function HeroSection({ isInitialLoading, scrollToSection }: { isInitialLoading: 
 }
 
 function AboutSection() {
-  const navigate = useNavigate();
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
   const isMobile = useIsMobile();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -1945,25 +1498,25 @@ function AboutSection() {
             className="relative z-10"
           >
             <h2 className="text-4xl md:text-6xl font-display font-bold mb-8 tracking-tighter uppercase">
-              WE DON'T JUST FILM.<br />WE CREATE VORTEXES.
+              {t.aboutSection.headingLine1}<br />{t.aboutSection.headingLine2}
             </h2>
             <p className="text-white/60 text-lg leading-relaxed mb-10 max-w-xl">
-              We are an elite creative agency dedicated to producing visual content that pushes the boundaries of imagination. Founded on a passion for cinematic storytelling, Tiscolly Productions combines cutting-edge technology and artistic vision to create unforgettable experiences.
+              {t.aboutSection.body}
             </p>
             
             <div className="flex flex-wrap gap-4">
-              <button 
-                onClick={() => navigate('/about')}
+              <Link 
+                to={getLocalizedPath('/about', lang)}
                 className="px-8 py-4 border border-white/20 rounded-full text-sm font-bold uppercase tracking-widest hover:bg-white hover:text-dark transition-all"
               >
-                Learn More
-              </button>
-              <button 
-                onClick={() => navigate('/contact')}
+                {t.aboutSection.learnMore}
+              </Link>
+              <Link 
+                to={getLocalizedPath('/contact', lang)}
                 className="px-8 py-4 bg-white text-dark rounded-full text-sm font-bold uppercase tracking-widest hover:bg-opacity-90 transition-all"
               >
-                Work With Us
-              </button>
+                {t.aboutSection.workWithUs}
+              </Link>
             </div>
           </motion.div>
 
@@ -1983,7 +1536,7 @@ function AboutSection() {
             >
               <img 
                 src="https://i.postimg.cc/nh5gy5nL/WALO-32.jpg" 
-                alt="Visionary" 
+                alt={t.aboutSection.imageAlt} 
                 className="w-full h-full object-cover opacity-80"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -2000,29 +1553,30 @@ function AboutSection() {
               className="absolute left-[-20px] top-[150px] w-[200px] p-6 bg-zinc-800/90 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl z-30 cursor-default hidden md:block"
             >
               <div className="flex justify-between items-center mb-4">
-                <span className="text-[10px] uppercase tracking-widest text-white/40 font-bold">Based</span>
-                <ArrowRight size={12} className="text-white/40" />
+                <span className="text-xs uppercase tracking-widest text-white/65 font-bold">{t.floatingCards.basedLabel}</span>
               </div>
               <div className="text-2xl font-display font-bold text-white leading-tight">
-                Rome,<br />Naples
+                {t.floatingCards.basedLine1}<br />{t.floatingCards.basedLine2}
               </div>
             </motion.div>
 
-            <motion.div 
+            <motion.a 
+              href={CONTACT_LINKS.emailHref}
+              aria-label={`${t.floatingCards.emailAriaPrefix} ${CONTACT_LINKS.email}`}
               animate={isMobile ? {} : { y: [0, 15, 0] }}
               transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
               style={isMobile ? {} : { x: contactsX, y: contactsY }}
               whileHover={isMobile ? {} : { scale: 1.05, zIndex: 40 }}
-              className="absolute right-[0px] bottom-[100px] w-[280px] p-6 bg-red-600 rounded-3xl shadow-2xl z-30 cursor-default hidden md:block"
+              className="absolute right-[0px] bottom-[100px] w-[280px] p-6 bg-red-600 rounded-3xl shadow-2xl z-30 cursor-pointer hidden md:block"
             >
               <div className="flex justify-between items-center mb-4">
-                <span className="text-[10px] uppercase tracking-widest text-white/80 font-bold">Contacts</span>
+                <span className="text-xs uppercase tracking-widest text-white/80 font-bold">{t.floatingCards.contactsLabel}</span>
                 <ArrowRight size={12} className="text-white/80" />
               </div>
               <div className="text-sm font-bold text-white mb-2 whitespace-nowrap">
-                info@tiscollyproductions.it
+                {CONTACT_LINKS.email}
               </div>
-            </motion.div>
+            </motion.a>
 
             <motion.div 
               animate={isMobile ? {} : { x: [0, 10, 0] }}
@@ -2032,33 +1586,56 @@ function AboutSection() {
               className="absolute right-[20px] top-[80px] w-[180px] p-6 bg-white rounded-3xl shadow-2xl z-30 cursor-default hidden md:block"
             >
               <div className="flex justify-between items-center mb-6">
-                <span className="text-[10px] uppercase tracking-widest text-dark/40 font-bold">Follow Us</span>
-                <div className="bg-red-600 text-white text-[8px] px-1.5 py-0.5 rounded-full font-bold">LIVE</div>
+                <span className="text-xs uppercase tracking-widest text-dark/70 font-bold">{t.floatingCards.followUsLabel}</span>
+                <div className="bg-red-600 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">{t.floatingCards.liveBadge}</div>
               </div>
               <div className="flex justify-between items-center gap-3">
-                <motion.a whileHover={isMobile ? {} : { scale: 1.2 }} href="#" className="text-dark/80 hover:text-red-600 transition-colors">
+                <motion.a 
+                  whileHover={isMobile ? {} : { scale: 1.2 }} 
+                  href={SOCIAL_LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.instagram}
+                  className="text-dark/80 hover:text-red-600 transition-colors"
+                >
                   <Instagram size={20} />
                 </motion.a>
-                <motion.a whileHover={isMobile ? {} : { scale: 1.2 }} href="#" className="text-dark/80 hover:text-red-600 transition-colors">
+                <motion.a 
+                  whileHover={isMobile ? {} : { scale: 1.2 }} 
+                  href={SOCIAL_LINKS.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.youtube}
+                  className="text-dark/80 hover:text-red-600 transition-colors"
+                >
                   <Youtube size={20} />
                 </motion.a>
-                <motion.a whileHover={isMobile ? {} : { scale: 1.2 }} href="#" className="text-dark/80 hover:text-red-600 transition-colors">
+                <motion.a 
+                  whileHover={isMobile ? {} : { scale: 1.2 }} 
+                  href={SOCIAL_LINKS.tiktok}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.social.tiktok}
+                  className="text-dark/80 hover:text-red-600 transition-colors"
+                >
                   <Music2 size={20} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { scale: 1.2 }} 
-                  href="https://www.behance.net/tiscollyproductions" 
+                  href={SOCIAL_LINKS.behance}
                   target="_blank" 
                   rel="noopener noreferrer" 
+                  aria-label={t.social.behance}
                   className="text-dark/80 hover:text-red-600 transition-colors"
                 >
                   <Behance size={20} />
                 </motion.a>
                 <motion.a 
                   whileHover={isMobile ? {} : { scale: 1.2 }} 
-                  href="https://www.linkedin.com/company/tiscollyproductions/?viewAsMember=true" 
+                  href={SOCIAL_LINKS.linkedin}
                   target="_blank" 
                   rel="noopener noreferrer" 
+                  aria-label={t.social.linkedin}
                   className="text-dark/80 hover:text-red-600 transition-colors"
                 >
                   <Linkedin size={20} />
@@ -2073,16 +1650,22 @@ function AboutSection() {
 }
 
 function CookiesPage() {
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
     <div className="pt-32 pb-20 px-6 md:px-12">
-      <Helmet>
-        <title>Cookie Policy | Tiscolly Productions</title>
-        <meta name="description" content="Read our cookie policy to understand how we use cookies on our website." />
-      </Helmet>
+      <SeoHead
+        lang={lang}
+        title={t.meta.cookies.title}
+        description={t.meta.cookies.description}
+        alternatePath="/cookies"
+      />
       <div className="container mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -2090,37 +1673,16 @@ function CookiesPage() {
           transition={{ duration: 0.8 }}
         >
           <h1 className="text-5xl md:text-7xl font-display font-bold uppercase tracking-tighter mb-12">
-            Cookie <span className="italic font-light">Policy</span>
+            {t.cookiesPage.titlePrefix} <span className="italic font-light">{t.cookiesPage.titleHighlight}</span>
           </h1>
           
           <div className="space-y-12 text-white/60 leading-relaxed">
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">1. Introduction</h2>
-              <p>
-                This Cookie Policy explains how Tiscolly Productions uses cookies and similar technologies to recognize you when you visit our website. It explains what these technologies are and why we use them, as well as your rights to control our use of them.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">2. What are cookies?</h2>
-              <p>
-                Cookies are small data files that are placed on your computer or mobile device when you visit a website. Cookies are widely used by website owners in order to make their websites work, or to work more efficiently, as well as to provide reporting information.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">3. Why do we use cookies?</h2>
-              <p>
-                We use first-party and third-party cookies for several reasons. Some cookies are required for technical reasons in order for our website to operate, and we refer to these as "essential" or "strictly necessary" cookies. Other cookies also enable us to track and target the interests of our users to enhance the experience on our Online Property.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">4. How can I control cookies?</h2>
-              <p>
-                You have the right to decide whether to accept or reject cookies. You can set or amend your web browser controls to accept or refuse cookies. If you choose to reject cookies, you may still use our website though your access to some functionality and areas of our website may be restricted.
-              </p>
-            </section>
+            {t.cookiesPage.sections.map((section) => (
+              <section key={section.heading} className="space-y-4">
+                <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">{section.heading}</h2>
+                <p>{section.body}</p>
+              </section>
+            ))}
           </div>
         </motion.div>
       </div>
@@ -2129,16 +1691,22 @@ function CookiesPage() {
 }
 
 function TermsPage() {
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
   return (
     <div className="pt-32 pb-20 px-6 md:px-12">
-      <Helmet>
-        <title>Terms & Conditions | Tiscolly Productions</title>
-        <meta name="description" content="Read our terms and conditions for using Tiscolly Productions services." />
-      </Helmet>
+      <SeoHead
+        lang={lang}
+        title={t.meta.terms.title}
+        description={t.meta.terms.description}
+        alternatePath="/terms"
+      />
       <div className="container mx-auto max-w-4xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -2146,40 +1714,87 @@ function TermsPage() {
           transition={{ duration: 0.8 }}
         >
           <h1 className="text-5xl md:text-7xl font-display font-bold uppercase tracking-tighter mb-12">
-            Terms & <span className="italic font-light">Conditions</span>
+            {t.termsPage.titlePrefix} <span className="italic font-light">{t.termsPage.titleHighlight}</span>
           </h1>
           
           <div className="space-y-12 text-white/60 leading-relaxed">
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">1. Acceptance of Terms</h2>
-              <p>
-                By accessing and using this website, you accept and agree to be bound by the terms and provision of this agreement. In addition, when using these particular services, you shall be subject to any posted guidelines or rules applicable to such services.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">2. Intellectual Property</h2>
-              <p>
-                The Site and its original content, features, and functionality are owned by Tiscolly Productions and are protected by international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">3. User Responsibilities</h2>
-              <p>
-                You are responsible for your own communications and for any consequences thereof. Your use of the Services is subject to your acceptance of and compliance with the Agreement.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">4. Limitation of Liability</h2>
-              <p>
-                In no event shall Tiscolly Productions, nor its directors, employees, partners, agents, suppliers, or affiliates, be liable for any indirect, incidental, special, consequential or punitive damages, including without limitation, loss of profits, data, use, goodwill, or other intangible losses.
-              </p>
-            </section>
+            {t.termsPage.sections.map((section) => (
+              <section key={section.heading} className="space-y-4">
+                <h2 className="text-xl font-display font-bold text-white uppercase tracking-widest">{section.heading}</h2>
+                <p>{section.body}</p>
+              </section>
+            ))}
           </div>
         </motion.div>
       </div>
+    </div>
+  );
+}
+
+function NotFoundPage() {
+  const location = useLocation();
+  const lang = getLanguageFromPathname(location.pathname);
+  const t = getTranslations(lang);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-dark relative overflow-hidden flex items-center justify-center px-6 py-32">
+      <SeoHead
+        lang={lang}
+        title={t.meta.notFound.title}
+        description={t.meta.notFound.description}
+        noindex={true}
+      />
+
+      {/* Dot Grid Background */}
+      <div
+        className="absolute inset-0 opacity-20 pointer-events-none"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px)',
+          backgroundSize: '30px 30px'
+        }}
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 text-center max-w-2xl"
+      >
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <div className="w-8 h-[1px] bg-white/20" />
+          <span className="text-xs font-bold uppercase tracking-[0.4em] text-white/65">
+            {t.notFound.eyebrow}
+          </span>
+          <div className="w-8 h-[1px] bg-white/20" />
+        </div>
+
+        <h1 className="text-7xl md:text-9xl font-display font-bold tracking-tighter uppercase text-glow mb-6 leading-none">
+          {t.notFound.code}
+        </h1>
+
+        <p className="text-lg md:text-xl text-white/85 leading-relaxed mb-10">
+          {t.notFound.message}
+        </p>
+
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link
+            to={getLocalizedPath('/', lang)}
+            className="px-10 py-4 bg-white text-dark rounded-full text-xs font-bold uppercase tracking-widest hover:scale-105 transition-transform inline-flex items-center gap-3"
+          >
+            {t.notFound.homeCta} <ArrowRight size={16} />
+          </Link>
+          <Link
+            to={getLocalizedPath('/portfolio', lang)}
+            className="px-10 py-4 border border-white/20 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-white hover:text-dark transition-all inline-flex items-center gap-3"
+          >
+            {t.notFound.portfolioCta} <ArrowRight size={16} />
+          </Link>
+        </div>
+      </motion.div>
     </div>
   );
 }
